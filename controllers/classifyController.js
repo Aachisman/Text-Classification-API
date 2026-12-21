@@ -8,6 +8,7 @@ export async function classifyTextController(req, res) {
 
     } catch (error) {
         console.error(error);
-        res.status(500).json({ error: error.message });
+        error.statuscode = error.statuscode || 500;
+        res.status(error.statuscode).json({ error: error.message });
     }
 }

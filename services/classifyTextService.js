@@ -3,7 +3,7 @@ import { pipeline } from "@huggingface/transformers";
 
 
 const classifyTextSchema = z.object({
-    text: z.string().min(1, "Text must be at least 1 character long")
+    text: z.string().trim().min(1, "Text must be at least 1 character long")
 })
 
 const categories = ["Complaint", "Query", "Feedback", "Other"];
@@ -14,6 +14,7 @@ export async function classifyText(text){
 
     if (!parsed.success) {
         const err =  new Error(parsed.error.message);
+        err.statuscode = 400;
         throw err;
     }
     const result = await client(parsed.data.text,categories,{
