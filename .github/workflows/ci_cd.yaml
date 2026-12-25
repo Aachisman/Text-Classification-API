@@ -66,6 +66,7 @@ jobs:
           push: true
           tags: |
              ${{ secrets.DOCKERHUB_USERNAME }}/node-app:latest
+             ${{ secrets.DOCKERHUB_USERNAME }}/node-app:${{ github.sha }}
 
   deploy:
     needs: docker
@@ -93,6 +94,8 @@ jobs:
         run: kubectl get nodes
 
       - name: Deploy to aws
-        run: kubectl apply -f k8s/aws/app.yaml
+        run: |
+          kubectl apply -f k8s/aws/app.yaml
+          kubectl set image deployment/node-text-classification node-text-classification=${{ secrets.DOCKERHUB_USERNAME }}/node-app:${{ github.sha }}
 
 
