@@ -67,4 +67,32 @@ jobs:
           tags: |
              ${{ secrets.DOCKERHUB_USERNAME }}/node-app:latest
 
+  deploy:
+    needs: docker
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: checkout code
+        uses: actions/checkout@v7
+
+      - name: aws credentials
+        uses: aws-actions/configure-aws-credentials@v6.3.3
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: ap-south-1 
+
+      - name: connect with kubectl
+        uses: azure/setup-kubectl@v4
+
+      - name: update kubeconfig for EKS
+        run: |
+          aws eks update-kubeconfig --name textclassifier-cluster --region ap-south-1
+
+      - name: verify connection
+        run: kubectl get nodes
+
+      - name: Deploy to aws
+        run: kubectl apply -f k8s/aws/app.yaml
+
 
